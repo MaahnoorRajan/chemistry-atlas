@@ -25,6 +25,8 @@ Do not enable billing, Cloud Functions, scheduled backups, paid storage, SMS, or
 
 ## Validation
 
+Vercel's Node loader currently rejects the ESM-only `jose` dependency when `jwks-rsa` loads it through CommonJS. The npm override scopes `jose@5.10.0` to `jwks-rsa`; it retains the signing-key APIs needed by the current Firebase SDK. The build imports the server with `--no-experimental-require-module` so an incompatible dependency fails during the build rather than on a visitor request.
+
 Run `node worker/build.mjs`, `node worker/local-demo.test.mjs`, `node worker/firebase.test.mjs`, and `node worker/firestore.test.mjs`.
 
 Before cutover, test real Google login/logout, teacher approval, profile persistence, assignment creation/enrollment, notebook saves, quiz submission/retakes, CSRF rejection, and private-record isolation between two identities. Check the Firestore client API rejects unauthenticated access. Re-test both demos after cutover. Keep secrets and personal data out of test output.

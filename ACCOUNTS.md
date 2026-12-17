@@ -1,28 +1,19 @@
 # Chemistry Atlas accounts
 
-The production application uses Google sign-in through Supabase Auth and PostgreSQL for classroom records. `AUTH_MODE=google` disables email/password signup and recovery in the current application. No custom SMTP provider is required. The server uses PKCE, exchanges the callback code, and manages secure, HttpOnly session cookies. Google credentials belong in Supabase's provider settings.
+Production uses Google sign-in through Firebase Authentication and Firestore for classroom records. No SMTP, password signup, or SMS is required.
 
-The production runtime needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, and a server-side `DEMO_SESSION_KEY`. Configure the canonical `SITE_AUTH_ORIGIN` when applicable and allowlist its exact `/account/callback` URL in Supabase. The local server uses `.local/atlas.sqlite`, while the earlier Sites runtime uses D1. See [LAUNCH.md](LAUNCH.md) for deployment details.
+The server verifies a fresh Google ID token and issues a Secure, HttpOnly session cookie. Browser authentication state is cleared after exchange. Refresh preserves the server session; logout revokes Firebase refresh tokens and clears the cookie.
 
-## Approving a teacher
+## Roles
 
-Selecting Teacher requests access; it never grants teacher privileges automatically. Once the verified site owner has been bootstrapped as an administrator using [LAUNCH.md](LAUNCH.md), they can review requests under Account → Teacher approvals. The protected `teacher-approval` Edge Function validates the administrator and applicant before updating trusted account metadata. User-editable metadata never grants privileges.
+New accounts are students by default. Selecting Teacher requests approval; it never grants privileges. The verified owner has administrator access under **Account → Teacher approvals**. Verify applicants independently before approving them. Roles and administrator flags are server-controlled Firestore profile fields and cannot be changed through profile edits.
 
-Review each request and verify the teacher independently. If an administrator must perform a manual fallback, a trusted Supabase project administrator can run the following with the verified teacher's UUID from **Authentication → Users**:
+Firestore client reads/writes are denied. The Vercel server checks identity, roles, ownership, and enrollment on classroom requests. Keep the Admin SDK credential server-only. See [LAUNCH.md](LAUNCH.md).
 
-```sql
-update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
-  || '{"chemistry_atlas_role":"teacher"}'::jsonb
-where id = '00000000-0000-0000-0000-000000000000'
-  and email_confirmed_at is not null
-returning id;
-```
+## Demos
 
-The teacher signs in via the Teacher option. To revoke teacher privileges, remove the `chemistry_atlas_role` key for that specific user. The Worker checks the current account metadata before granting teacher access.
+Teacher Demo and Student Demo use simulated records in the current browser tab's session storage. No authentication service or database is contacted. Refresh and role switching preserve the demo; closing the tab ends it. Demo records never enter real classrooms. Exit demo returns to the underlying account or sign-in page.
 
-The ownership migration retains earlier demo classroom rows. Those rows have no verified owner and are excluded from account-based access.
+## Live verification — December 17, 2026
 
-## Visitor demos
-
-Teacher Demo and Student Demo require no credentials. Signed, HttpOnly cookies identify each visitor's isolated workspace. Demo records use separate tables, and sessions expire after three hours. Switching demo roles preserves the sample workspace. Exiting the demo restores an underlying real account when one exists.
+Owner Google sign-in, refreshed session, profile save, logout, signed-out dashboard protection, and both demos passed. Separate fixtures and synthetic live Firestore records covered ownership isolation. Two real Google accounts were not tested end to end.

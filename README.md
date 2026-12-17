@@ -21,7 +21,7 @@ A multilingual chemistry learning platform for teachers and students in Kyrgyzst
 
 ![Node.js](https://img.shields.io/badge/Node.js-24-43853d?logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-f7df1e?logo=javascript&logoColor=black)
-![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_PostgreSQL-3ecf8e?logo=supabase&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-ffca28?logo=firebase&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-111111?logo=vercel)
 
 ## Explore without an account
@@ -61,9 +61,9 @@ Quizzes require teacher release and video completion. The server checks trusted 
 
 ## Engineering highlights
 
-- **Google authentication with PKCE:** authorization-code exchange and secure, HttpOnly session cookies managed on the server through Supabase Auth.
-- **Trusted roles and ownership checks:** teacher/admin privileges use server-controlled account metadata, with authorization on classroom operations.
-- **Persistent learning records:** PostgreSQL stores enrollment, assignments, submissions, observations, feedback, and retake history.
+- **Firebase Google authentication:** verified ID-token exchange and secure, HttpOnly session cookies managed on the server through Firebase Authentication.
+- **Trusted roles and ownership checks:** teacher/admin privileges use server-controlled Firestore profiles, with authorization on classroom operations.
+- **Persistent learning records:** Firestore stores enrollment, assignments, submissions, observations, feedback, and retake history.
 - **Independent demos:** a browser-local workspace lets reviewers explore both roles without creating accounts or contacting a database.
 - **Shared backend:** one application handler supports Vercel's Node.js runtime and the earlier Cloudflare Workers/D1 deployment.
 - **Browser-native frontend:** HTML, CSS, and JavaScript, with a custom asset build and versioned frontend references.
@@ -74,28 +74,28 @@ Quizzes require teacher release and video completion. The server checks trusted 
 | --- | --- | --- |
 | Frontend | HTML · CSS · JavaScript | Responsive lessons, search, dashboards, and chemistry visuals |
 | Server | Node.js 24 · Vercel Functions | Request handling, authorization, and classroom workflows |
-| Identity | Supabase Auth · Google OAuth · PKCE | Google sign-in and secure session management |
-| Data | Supabase PostgreSQL | Classes, assignments, submissions, notebooks, and feedback |
+| Identity | Firebase Authentication · Google OAuth | Google sign-in and secure session management |
+| Data | Firestore | Classes, assignments, submissions, notebooks, and feedback |
 | Local development | Node.js · SQLite | Persistent local classroom data and migration setup |
-| Privileged operations | Supabase Edge Function | Administrator-approved teacher access |
+| Privileged operations | Protected server API | Administrator-approved teacher access |
 | Delivery | GitHub → Vercel | Automatic deployment from the main branch |
 
 ```mermaid
 flowchart TD
     UI[Browser: HTML / CSS / JavaScript] --> API[Vercel Node.js function]
     API --> Handler[Shared application handler]
-    Handler --> Auth[Supabase Auth]
+    Handler --> Auth[Firebase Authentication]
     Auth --> Google[Google OAuth]
-    Handler --> DB[(Supabase PostgreSQL)]
-    Handler --> Approval[Protected teacher-approval Edge Function]
+    Handler --> DB[(Firestore)]
+    Handler --> Approval[Protected teacher-approval API]
     UI --> Video[YouTube privacy-enhanced player]
 ```
 
-Production uses a private `chemistry_atlas` schema and a dedicated application login. This login has application-table permissions, cannot read `auth.users`, and cannot create roles/databases or bypass row-level security. The server enforces classroom authorization; browsers do not directly access these private tables.
+Production Firestore client reads/writes are denied. The Vercel server uses a confidential Admin SDK credential and enforces identity, roles, ownership, and enrollment. Browser demos do not contact Firestore.
 
 ## Run locally
 
-Use **Node.js 24** and npm. A Supabase project is required for real Google accounts; demos run entirely in the browser.
+Use **Node.js 24** and npm. A Firebase project is required for real Google accounts; demos run entirely in the browser.
 
 ```bash
 git clone https://github.com/MaahnoorRajan/chemistry-atlas.git
@@ -103,13 +103,13 @@ cd chemistry-atlas
 npm ci
 ```
 
-Copy `.env.example` to `.env.local` and configure your Supabase values. Keep Google credentials in Supabase's provider settings. Never commit real credentials.
+Copy `.env.example` to `.env.local` and configure your Firebase values. Keep the Firebase Admin credential server-only. Never commit real credentials.
 
 ```bash
 npm run dev
 ```
 
-Open **http://localhost:3000/?lang=en**. The development server creates `.local/atlas.sqlite` and applies migrations automatically. This local classroom database is separate from production. For local Google login, allowlist `http://localhost:3000/account/callback` in Supabase.
+Open **http://localhost:3000/?lang=en**. The development server creates `.local/atlas.sqlite` and applies migrations automatically. This local classroom database is separate from production. For local Google login, add localhost to Firebase authorized domains.
 
 ```bash
 npm run check
@@ -135,9 +135,9 @@ Despite its name, `dist/` contains the editable frontend source. Generated `dist
 
 ## Deployment and validation
 
-Hosted on **Vercel Hobby**, with Supabase Auth and PostgreSQL. Commits to the connected GitHub `main` branch trigger deployment. Environment variables and callback configuration are documented in [LAUNCH.md](LAUNCH.md).
+Hosted on **Vercel Hobby**, with Firebase Authentication and PostgreSQL. Commits to the connected GitHub `main` branch trigger deployment. Environment variables and callback configuration are documented in [LAUNCH.md](LAUNCH.md).
 
-The November 20, 2026 release passed live checks for Google login, teacher/student demos, PostgreSQL notebook saves, assignment persistence, three-language responses, visitor isolation, unauthenticated API protection, and CSRF rejection. A separate local fixture suite covered all 18 quiz flows and account/session boundaries. A second real Google identity and complete playback of every external video were not exhaustively retested during deployment.
+The December 17, 2026 Firebase release passed live owner Google sign-in, refreshed session, profile save, logout, signed-out dashboard protection, and both demos. Automated account/classroom suites and synthetic live Firestore isolation tests passed. Two real Google identities and complete external-video playback were not exhaustively tested. See [migration notes](docs/FIREBASE_MIGRATION.md).
 
 ## Project status
 
@@ -156,4 +156,5 @@ The project responds to an internship brief for a localized chemistry platform. 
 Third-party materials retain their copyrights and licenses. This repository does not grant redistribution rights to those materials. No general open-source license has been assigned to the original code; contact the author about reuse.
 
 **Created by [Maahnoor Rajan](https://github.com/MaahnoorRajan).**
+
 

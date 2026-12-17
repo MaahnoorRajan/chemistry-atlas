@@ -1,6 +1,6 @@
 # Firebase migration
 
-The Firebase integration is prepared. Production cutover requires the server credential, deployment environment, account import, and live sign-in verification. Do not mark the migration complete based only on unit tests.
+Production switched to Firebase on December 17, 2026. The trusted owner Google identity was imported, Vercel credentials configured, Firestore rules deployed, and live sign-in/logout verified.
 
 | Setting | Value |
 | --- | --- |
@@ -13,7 +13,7 @@ The Firebase integration is prepared. Production cutover requires the server cre
 
 Set the `FIREBASE_*` variables from `.env.example` in Vercel's server environment. `FIREBASE_SERVICE_ACCOUNT` contains confidential JSON; never add a `NEXT_PUBLIC_` prefix, embed it in assets, or commit its file. The web API key and web app configuration are public identifiers, not authorization credentials.
 
-Keep `AUTH_PROVIDER` unchanged until Firebase configuration and identity import are verified. Setting `AUTH_PROVIDER=firebase` selects Firebase sessions and Firestore; the previous Supabase adapter remains available for an intentional rollback. Never fall back to a second identity provider when a private account request fails.
+Production uses `AUTH_PROVIDER=firebase` to select Firebase sessions and Firestore; the previous Supabase adapter remains available for an intentional rollback. Never fall back to a second identity provider when a private account request fails.
 
 Existing verified Google identities must be linked using their Google provider ID from the trusted account export. Preserve existing Firebase identities if present. Do not grant roles from browser-submitted metadata or link accounts solely from an unverified email address. Preserve the old database until migration verification is complete.
 
@@ -30,3 +30,8 @@ Vercel's Node loader currently rejects the ESM-only `jose` dependency when `jwks
 Run `node worker/build.mjs`, `node worker/local-demo.test.mjs`, `node worker/firebase.test.mjs`, and `node worker/firestore.test.mjs`.
 
 Before cutover, test real Google login/logout, teacher approval, profile persistence, assignment creation/enrollment, notebook saves, quiz submission/retakes, CSRF rejection, and private-record isolation between two identities. Check the Firestore client API rejects unauthenticated access. Re-test both demos after cutover. Keep secrets and personal data out of test output.
+
+## Release evidence — December 17, 2026
+
+Live owner Google login, session refresh, profile save, logout, signed-out dashboard protection, and both demos passed. Automated account/classroom suites passed. Synthetic records in the actual Firestore database verified assignment/notebook persistence and isolation between two student and two teacher identities. Direct unauthenticated Firestore reads/writes returned 403; test records were cleaned up. Two real Google accounts were not tested end to end. Full external-video playback and educator review remain separate tasks.
+

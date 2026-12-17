@@ -2,7 +2,9 @@ import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import worker from '../dist/server/index.js';
+import worker,{quizCatalog,watchToken,watchAge,validDueDate} from '../dist/server/index.js';
+import {firebaseServices} from './firebase.mjs';
+import {createFirestoreApi} from './firestore.mjs';
 
 const root = new URL('../', import.meta.url);
 const localEnv = new URL('.env.local', root);
@@ -60,6 +62,10 @@ const env = {
   AUTH_EMAIL_READY:'false',
   DEMO_SESSION_KEY:process.env.DEMO_SESSION_KEY||crypto.randomUUID()
 };
+if(env.AUTH_PROVIDER==='firebase'){
+  env.FIREBASE=firebaseServices(env);
+  env.FIREBASE_API=createFirestoreApi({db:env.FIREBASE.db,catalog:quizCatalog,watchToken,watchAge,validDueDate,env});
+}
 const server=createServer(async (req,res)=>{
   try {
     const url=new URL(req.url,origin);

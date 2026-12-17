@@ -8,7 +8,7 @@ assets['/atom-logo.png'] = {
   type: 'image/png',
   base64: (await readFile(new URL('../dist/atom-logo.png', import.meta.url))).toString('base64')
 };
-for (const name of ['style.css', 'local-demo.js', 'content.js', 'lab-sheets.js', 'lesson-details.js', 'auth.js', 'classroom.js', 'atlas.js', 'dashboard.js', 'learning.js', 'app.js']) {
+for (const name of ['style.css', 'local-demo.js', 'firebase-auth.js', 'content.js', 'lab-sheets.js', 'lesson-details.js', 'auth.js', 'classroom.js', 'atlas.js', 'dashboard.js', 'learning.js', 'app.js']) {
   assets['/' + name] = {
     type: name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8',
     body: await read('../dist/' + name)
@@ -52,5 +52,5 @@ await mkdir(new URL('../dist/server/', import.meta.url), { recursive: true });
 await mkdir(new URL('../dist/.openai/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/server/index.js', import.meta.url),
   'const page = ' + JSON.stringify(page) + ';\nconst assets = ' + JSON.stringify(assets) +
-  ';\nconst quizCatalog = ' + JSON.stringify(quizCatalog) + ';\n' + worker);
+  ';\nconst quizCatalog = ' + JSON.stringify(quizCatalog) + ';\n' + worker + '\nexport {quizCatalog,watchToken,watchAge,validDueDate};\n');
 await copyFile(new URL('../.openai/hosting.json', import.meta.url), new URL('../dist/.openai/hosting.json', import.meta.url));

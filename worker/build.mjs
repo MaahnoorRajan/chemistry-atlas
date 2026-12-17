@@ -8,7 +8,7 @@ assets['/atom-logo.png'] = {
   type: 'image/png',
   base64: (await readFile(new URL('../dist/atom-logo.png', import.meta.url))).toString('base64')
 };
-for (const name of ['style.css', 'content.js', 'lab-sheets.js', 'lesson-details.js', 'auth.js', 'classroom.js', 'atlas.js', 'dashboard.js', 'learning.js', 'app.js']) {
+for (const name of ['style.css', 'local-demo.js', 'content.js', 'lab-sheets.js', 'lesson-details.js', 'auth.js', 'classroom.js', 'atlas.js', 'dashboard.js', 'learning.js', 'app.js']) {
   assets['/' + name] = {
     type: name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8',
     body: await read('../dist/' + name)

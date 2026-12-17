@@ -74,9 +74,9 @@ const accessCopy = {
 };
 
 const demoCopy = {
-  en:{try:'Try a demo account',student:'Student Demo',teacher:'Teacher Demo',notice:'Demo workspace · Sample classroom data · Expires after 3 hours',exit:'Exit demo',switch:'Switch demo role',unavailable:'The demo could not be opened. Please try again.'},
-  ru:{try:'Попробуйте демо-аккаунт',student:'Демо ученика',teacher:'Демо учителя',notice:'Демо · Учебные данные · Срок действия 3 часа',exit:'Выйти из демо',switch:'Сменить роль',unavailable:'Не удалось открыть демо. Попробуйте снова.'},
-  ky:{try:'Демо аккаунтту сынап көрүңүз',student:'Окуучу демосу',teacher:'Мугалим демосу',notice:'Демо · Үлгү маалыматтар · Мөөнөтү 3 саат',exit:'Демодон чыгуу',switch:'Ролду алмаштыруу',unavailable:'Демону ачуу мүмкүн болгон жок. Кайра аракет кылыңыз.'}
+  en:{try:'Try a demo account',student:'Student Demo',teacher:'Teacher Demo',notice:'Demo · Simulated classroom data · Saved only in this browser tab',exit:'Exit demo',switch:'Switch demo role',unavailable:'The demo could not be opened. Please try again.'},
+  ru:{try:'Попробуйте демо-аккаунт',student:'Демо ученика',teacher:'Демо учителя',notice:'Демо · Учебные данные · Только в этой вкладке',exit:'Выйти из демо',switch:'Сменить роль',unavailable:'Не удалось открыть демо. Попробуйте снова.'},
+  ky:{try:'Демо аккаунтту сынап көрүңүз',student:'Окуучу демосу',teacher:'Мугалим демосу',notice:'Демо · Үлгү маалыматтар · Ушул өтмөктө гана',exit:'Демодон чыгуу',switch:'Ролду алмаштыруу',unavailable:'Демону ачуу мүмкүн болгон жок. Кайра аракет кылыңыз.'}
 };
 
 const googleCopy = {
@@ -201,3 +201,4 @@ async function loadProfile(locale) {
     status.hidden = false;
   }
 }
+

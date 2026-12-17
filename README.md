@@ -33,7 +33,7 @@ Open the [live website](https://chemistry-atlas-delta.vercel.app/?lang=en), sele
 | **Teacher Demo** | Sample classroom, assignments, student rosters, quiz results, and feedback |
 | **Student Demo** | Assigned videos, lesson guides, observation notebooks, and quiz access |
 
-Each visitor receives an isolated sample workspace. Demo sessions expire after three hours and cannot access real classroom records. Google sign-in supports personal accounts; teacher privileges require approval.
+Each visitor receives simulated classroom data stored only in the current browser tab. Teacher and student demos work without an authentication or database service. Refreshing preserves the demo; closing the tab ends it. Demo records never enter real classrooms. Google sign-in supports personal accounts; teacher privileges require approval.
 
 ## Features
 
@@ -64,7 +64,7 @@ Quizzes require teacher release and video completion. The server checks trusted 
 - **Google authentication with PKCE:** authorization-code exchange and secure, HttpOnly session cookies managed on the server through Supabase Auth.
 - **Trusted roles and ownership checks:** teacher/admin privileges use server-controlled account metadata, with authorization on classroom operations.
 - **Persistent learning records:** PostgreSQL stores enrollment, assignments, submissions, observations, feedback, and retake history.
-- **Isolated demos:** separate records and signed visitor sessions let reviewers explore both roles without creating accounts.
+- **Independent demos:** a browser-local workspace lets reviewers explore both roles without creating accounts or contacting a database.
 - **Shared backend:** one application handler supports Vercel's Node.js runtime and the earlier Cloudflare Workers/D1 deployment.
 - **Browser-native frontend:** HTML, CSS, and JavaScript, with a custom asset build and versioned frontend references.
 
@@ -95,7 +95,7 @@ Production uses a private `chemistry_atlas` schema and a dedicated application l
 
 ## Run locally
 
-Use **Node.js 24** and npm. A Supabase project is required for real Google accounts; demos use the local database.
+Use **Node.js 24** and npm. A Supabase project is required for real Google accounts; demos run entirely in the browser.
 
 ```bash
 git clone https://github.com/MaahnoorRajan/chemistry-atlas.git
@@ -156,3 +156,4 @@ The project responds to an internship brief for a localized chemistry platform. 
 Third-party materials retain their copyrights and licenses. This repository does not grant redistribution rights to those materials. No general open-source license has been assigned to the original code; contact the author about reuse.
 
 **Created by [Maahnoor Rajan](https://github.com/MaahnoorRajan).**
+

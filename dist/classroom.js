@@ -128,6 +128,10 @@ function setupClassroom(c, locale, lesson, onChange) {
 
   select.addEventListener('change', refresh);
   el('class-refresh').addEventListener('click', refresh);
+  window.addEventListener('classroom-changed', async () => {
+    await refresh();
+    onChange?.();
+  });
   release.addEventListener('click', async () => {
     const code = select.value;
     release.disabled = true;

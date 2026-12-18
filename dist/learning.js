@@ -8,6 +8,12 @@ function escapeText(value) {
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
+function learningSaved(lang) {
+ return document.body.dataset.demo === 'true'
+  ? {en:'Saved in this demo tab.',ru:'Сохранено в этой демо-вкладке.',ky:'Бул демо өтмөктө сакталды.'}[lang]
+  : learningCopy[lang].saved;
+}
+
 function studentDashboard(lang) {
  const l=learningCopy[lang];
  return `<section class="student-work"><h1>${l.student}</h1>
@@ -105,7 +111,7 @@ function setupTeacherManagement(lang) {
     article.append(title,score);
     if(student.result){
      const retake=document.createElement('button');retake.type='button';retake.className='button outline';retake.textContent=l.retake;
-     retake.addEventListener('click',async()=>{retake.disabled=true;try{await learningRequest('retake',code,{studentId:student.student_id});await load();}catch(error){status.textContent=learningError(error,lang);retake.disabled=false;}});
+     retake.addEventListener('click',async()=>{retake.disabled=true;try{await learningRequest('retake',code,{studentId:student.student_id});window.dispatchEvent(new CustomEvent('classroom-changed'));}catch(error){status.textContent=learningError(error,lang);retake.disabled=false;}});
      article.append(retake);
     }
     const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=l.review;details.append(summary);
@@ -117,7 +123,7 @@ function setupTeacherManagement(lang) {
     const label=document.createElement('label');label.textContent=l.feedback;
     const input=document.createElement('textarea');input.value=student.feedback||'';input.maxLength=2000;label.append(input);
     const save=document.createElement('button');save.type='button';save.className='button outline';save.textContent=l.sendFeedback;
-    save.addEventListener('click',async()=>{save.disabled=true;try{await learningRequest('notebook',code,{feedback:input.value},student.student_id);status.textContent=l.saved;}catch(error){status.textContent=learningError(error,lang);}finally{save.disabled=false;}});
+    save.addEventListener('click',async()=>{save.disabled=true;try{await learningRequest('notebook',code,{feedback:input.value},student.student_id);status.textContent=learningSaved(lang);}catch(error){status.textContent=learningError(error,lang);}finally{save.disabled=false;}});
     if(values.length)details.append(label,save);
     article.append(details);root.append(article);
    }
@@ -132,7 +138,7 @@ function setupTeacherManagement(lang) {
   catch(error){status.textContent=learningError(error,lang);}
  });
  document.getElementById('refresh-roster').addEventListener('click',load);
- window.addEventListener('assignment-selected',load);
+ window.addEventListener('assignment-selected',()=>{load();rooms().catch(error=>{status.textContent=learningError(error,lang);});});
  rooms().catch(error=>{status.textContent=learningError(error,lang);});
  if(document.getElementById('class-select')?.value)load();
 }
@@ -151,7 +157,7 @@ function setupNotebook(lang,video,code) {
    feedback.textContent=data.feedback?learningCopy[lang].feedback+' · '+data.feedback:'';
   }catch(error){status.textContent=learningError(error,lang);}
  }
- save.addEventListener('click',async()=>{save.disabled=true;try{await learningRequest('notebook',code,{cells:Object.fromEntries(inputs.map(input=>[input.dataset.reading,input.value]))});status.textContent=learningCopy[lang].saved;}catch(error){status.textContent=learningError(error,lang);}finally{save.disabled=false;}});
+ save.addEventListener('click',async()=>{save.disabled=true;try{await learningRequest('notebook',code,{cells:Object.fromEntries(inputs.map(input=>[input.dataset.reading,input.value]))});status.textContent=learningSaved(lang);}catch(error){status.textContent=learningError(error,lang);}finally{save.disabled=false;}});
  load();
 }
 

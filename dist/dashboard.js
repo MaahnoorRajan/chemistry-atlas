@@ -159,7 +159,7 @@ function setupTeacherDashboard(lang, c) {
         assignmentButton(item.student_name || d.student, item.code),
         [videoNames.get(item.video_id), activityDate.format(new Date(item.created_at.replace(' ', 'T') + (/(?:Z|[+-]\d\d:\d\d)$/.test(item.created_at) ? '' : 'Z')))].join(' · ')
       ]), d.noActivity);
-      const upcoming = assignments.filter(item => item.quiz_open && item.due_date >= today)
+      const upcoming = assignments.filter(item => !item.archived && item.due_date >= today)
         .sort((left,right) => left.due_date.localeCompare(right.due_date)).slice(0,6);
       list(el('teacher-deadlines'), upcoming.map(item => [
         assignmentButton(videoNames.get(item.video_id), item.code),
